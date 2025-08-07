@@ -8,6 +8,25 @@ root.geometry('500x400+200+100')
 root.resizable(False, False)
 root.title('Registration & login')
 
+## Functions
+# function to create table
+def create():
+    try:
+        query = '''CREATE TABLE IF NOT EXISTS bank_user (
+                    id SERIAL PRIMARY KEY,
+                    bank_user_name VARCHAR (250),
+                    email VARCHAR (250),
+                    password VARCHAR (250)
+                )'''
+        with psycopg.connect(dbname='bankdb', user='myuser', password='admin', host='localhost', port='5432') as connection:
+            with connection.cursor() as cur:
+                cur.execute(query)
+    except psycopg.DatabaseError as e:
+        print(f'Database Error: {e}')
+    except Exception as e:
+        print(f'Error: {e}')
+create()
+
 # Frames section
 general_heading_frame = Frame(root)
 general_heading_frame.pack()
@@ -26,6 +45,35 @@ login_frame.pack()
 
 result_frame = Frame(root)
 result_frame.pack()
+
+# Heading
+general_label = Label(general_heading_frame, text='Register & Login system', font=('Times New Roman', 17, 'bold'))
+general_label.pack()
+
+# Registration section
+registration_heading_label = Label(registration_heading_frame, text='Registration', font=('Arial', 13, 'bold'))
+registration_heading_label.pack()
+
+name_label = Label(registration_frame, text='Name: ')
+name_label.grid(row=0, column=0)
+
+name_entry = Entry(registration_frame)
+name_entry.grid(row=0, column=1)
+
+email_label = Label(registration_frame, text='E-mail: ')
+email_label.grid(row=1, column=0)
+
+email_entry = Entry(registration_frame)
+email_entry.grid(row=1, column=1)
+
+password_label = Label(registration_frame, text='Password: ')
+password_label.grid(row=2, column=0)
+
+password_entry = Entry(registration_frame, show='*')
+password_entry.grid(row=2, column=1)
+
+button_register = Button(registration_frame, text='Registrate')
+button_register.grid(row=3, column=1)
 
 
 
