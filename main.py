@@ -37,6 +37,7 @@ def pasword_to_hash(password):
         print(f'Error during hashing password process: {e}')
         return None
 
+# function to insert data into database 
 def insert_bank_user(name, email, password):
     try:
         name = name_entry.get()
@@ -48,9 +49,9 @@ def insert_bank_user(name, email, password):
         password_entry.delete(0, END)
 
         if name == '' or email == '' or password == '':
-            print('Set correct values !')
+            result_label['text'] = 'Set correct values !'
         elif '@' not in email or '.' not in email:
-            print('Set correct email address !')
+            result_label['text'] = 'Set correct email address !'
         else:
             query = '''INSERT INTO bank_user (bank_user_name, email,       password)
                     VALUES (%s, %s, %s)'''
@@ -111,6 +112,29 @@ password_entry.grid(row=2, column=1)
 
 button_register = Button(registration_frame, text='Registrate', command=lambda:insert_bank_user(name_entry.get(), email_entry.get(), password_entry.get()))
 button_register.grid(row=3, column=1)
+
+# Login section
+login_heading_label = Label(login_heading_frame, text='Login', font=('Arial', 13, 'bold'))
+login_heading_label.pack()
+
+login_email_label = Label(login_frame, text='E-mail: ')
+login_email_label.grid(row=0, column=0)
+
+login_email_entry = Entry(login_frame)
+login_email_entry.grid(row=0, column=1)
+
+login_password_label = Label(login_frame, text='Password: ')
+login_password_label.grid(row=1, column=0)
+
+login_password_entry = Entry(login_frame)
+login_password_entry.grid(row=1, column=1)
+
+button_login = Button(login_frame, text='Login')
+button_login.grid(row=2, column=1)
+
+# Result section
+result_label = Label(result_frame)
+result_label.pack()
 
 
 
