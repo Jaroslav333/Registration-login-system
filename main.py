@@ -64,6 +64,42 @@ def insert_bank_user(name, email, password):
     except Exception as e:
         print(f'Error: {e}')
 
+# fuction to get has from database 
+def get_hash_from_database(email):
+    try:
+        query = '''SELECT password FROM bank_user WHERE email = %s'''
+        with psycopg.connect(dbname='bankdb', user='myuser', password='admin', host='localhost', port='5432') as connection:
+            with connection.cursor() as cur:
+                cur.execute(query, (email,))
+                user_hash = cur.fetchone()
+                if user_hash:
+                    return bytes.fromhex(user_hash[0][2:])
+                else:
+                    return b''
+    except psycopg.DatabaseError as e:
+        print(f'Database Error: {e}')
+        return b''
+    except Exception as e:
+        print(f'Error: {e}')
+        return b''
+
+# function to veriffication login
+def login_authentication(email, password):
+    try:
+        hash = get_hash_from_database(email)
+        password_bytes = bytes(password, encoding='utf-8')
+
+        if hash == b'':
+            result_label['text'] = 'No valid login'
+        else:
+            if bcrypt.checkpw(password_bytes, hash):
+                result_label['text'] = 'Succesfull login !'
+            else:
+                result_label['text'] = 'No valid password !'
+    except Exception as e:
+        result_label['text'] = 'Error during authentication process !'
+        print(f'Error: {e}')
+
 
 # Frames section
 general_heading_frame = Frame(root)
@@ -126,10 +162,10 @@ login_email_entry.grid(row=0, column=1)
 login_password_label = Label(login_frame, text='Password: ')
 login_password_label.grid(row=1, column=0)
 
-login_password_entry = Entry(login_frame)
+login_password_entry = Entry(login_frame, show='*')
 login_password_entry.grid(row=1, column=1)
 
-button_login = Button(login_frame, text='Login')
+button_login = Button(login_frame, text='Login', command=lambda:login_authentication(login_email_entry.get(), login_password_entry.get()))
 button_login.grid(row=2, column=1)
 
 # Result section
