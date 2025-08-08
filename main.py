@@ -27,6 +27,7 @@ def create():
         print(f'Error: {e}')
 create()
 
+# function to creation hash from password
 def pasword_to_hash(password):
     try:
         password_bytes = bytes(password, encoding='utf-8')
@@ -34,7 +35,33 @@ def pasword_to_hash(password):
         return hash
     except Exception as e:
         print(f'Error during hashing password process: {e}')
-        return None 
+        return None
+
+def insert_bank_user(name, email, password):
+    try:
+        name = name_entry.get()
+        email = email_entry.get()
+        password = password_entry.get()
+
+        name_entry.delete(0, END)
+        email_entry.delete(0, END)
+        password_entry.delete(0, END)
+
+        if name == '' or email == '' or password == '':
+            print('Set correct values !')
+        elif '@' not in email or '.' not in email:
+            print('Set correct email address !')
+        else:
+            query = '''INSERT INTO bank_user (bank_user_name, email,       password)
+                    VALUES (%s, %s, %s)'''
+            with psycopg.connect(dbname='bankdb', user='myuser', password='admin', host='localhost', port='5432') as connection:
+                with connection.cursor() as cur:
+                    hash = pasword_to_hash(password)
+                    cur.execute(query, (name, email, hash))
+    except psycopg.DatabaseError as e:
+        print(f'Database Error: {e}')
+    except Exception as e:
+        print(f'Error: {e}')
 
 
 # Frames section
@@ -82,7 +109,7 @@ password_label.grid(row=2, column=0)
 password_entry = Entry(registration_frame, show='*')
 password_entry.grid(row=2, column=1)
 
-button_register = Button(registration_frame, text='Registrate')
+button_register = Button(registration_frame, text='Registrate', command=lambda:insert_bank_user(name_entry.get(), email_entry.get(), password_entry.get()))
 button_register.grid(row=3, column=1)
 
 
