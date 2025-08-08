@@ -27,6 +27,16 @@ def create():
         print(f'Error: {e}')
 create()
 
+def pasword_to_hash(password):
+    try:
+        password_bytes = bytes(password, encoding='utf-8')
+        hash = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+        return hash
+    except Exception as e:
+        print(f'Error during hashing password process: {e}')
+        return None 
+
+
 # Frames section
 general_heading_frame = Frame(root)
 general_heading_frame.pack()
