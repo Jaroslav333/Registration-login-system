@@ -1,9 +1,11 @@
 from tkinter import * 
 import psycopg
 import bcrypt
+import customtkinter
 
 # Window
-root = Tk()
+root = customtkinter.CTk()
+customtkinter.set_appearance_mode('dark')
 root.geometry('500x400+200+100')
 root.resizable(False, False)
 root.title('Registration & login')
@@ -49,9 +51,9 @@ def insert_bank_user(name, email, password):
         password_entry.delete(0, END)
 
         if name == '' or email == '' or password == '':
-            result_label['text'] = 'Set correct values !'
+            result_label.configure(text='Set correct values !')
         elif '@' not in email or '.' not in email:
-            result_label['text'] = 'Set correct email address !'
+            result_label.configure(text='Set correct email address !') 
         else:
             query = '''INSERT INTO bank_user (bank_user_name, email,       password)
                     VALUES (%s, %s, %s)'''
@@ -59,6 +61,7 @@ def insert_bank_user(name, email, password):
                 with connection.cursor() as cur:
                     hash = pasword_to_hash(password)
                     cur.execute(query, (name, email, hash))
+                    result_label.configure(text='New bank user was succesfully added.')
     except psycopg.DatabaseError as e:
         print(f'Database Error: {e}')
     except Exception as e:
@@ -90,87 +93,87 @@ def login_authentication(email, password):
         password_bytes = bytes(password, encoding='utf-8')
 
         if hash == b'':
-            result_label['text'] = 'No valid login'
+            result_label.configure(text='No valid login') 
         else:
             if bcrypt.checkpw(password_bytes, hash):
-                result_label['text'] = 'Succesfull login !'
+                result_label.configure(text='Succesfull login !')
             else:
-                result_label['text'] = 'No valid password !'
+                result_label.configure(text='No valid password !')
     except Exception as e:
-        result_label['text'] = 'Error during authentication process !'
+        result_label.configure(text='Error during authentication process !')
         print(f'Error: {e}')
 
 
 # Frames section
-general_heading_frame = Frame(root)
+general_heading_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 general_heading_frame.pack()
 
-registration_heading_frame = Frame(root)
+registration_heading_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 registration_heading_frame.pack()
 
-registration_frame = Frame(root)
+registration_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 registration_frame.pack()
 
-login_heading_frame = Frame(root)
+login_heading_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 login_heading_frame.pack()
 
-login_frame = Frame(root)
+login_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 login_frame.pack()
 
-result_frame = Frame(root)
+result_frame = customtkinter.CTkFrame(root, fg_color='transparent')
 result_frame.pack()
 
 # Heading
-general_label = Label(general_heading_frame, text='Register & Login system', font=('Times New Roman', 17, 'bold'))
-general_label.pack()
+general_label = customtkinter.CTkLabel(general_heading_frame, text='Register & Login system', font=('Times New Roman', 25, 'bold'))
+general_label.pack(pady=(5, 10))
 
 # Registration section
-registration_heading_label = Label(registration_heading_frame, text='Registration', font=('Arial', 13, 'bold'))
-registration_heading_label.pack()
+registration_heading_label = customtkinter.CTkLabel(registration_heading_frame, text='Registration', font=('Arial', 17, 'bold'))
+registration_heading_label.pack(pady=(0, 5))
 
-name_label = Label(registration_frame, text='Name: ')
+name_label = customtkinter.CTkLabel(registration_frame, text='Name: ')
 name_label.grid(row=0, column=0)
 
-name_entry = Entry(registration_frame)
-name_entry.grid(row=0, column=1)
+name_entry = customtkinter.CTkEntry(registration_frame, fg_color='black')
+name_entry.grid(row=0, column=1, pady=(0, 3))
 
-email_label = Label(registration_frame, text='E-mail: ')
+email_label = customtkinter.CTkLabel(registration_frame, text='E-mail: ')
 email_label.grid(row=1, column=0)
 
-email_entry = Entry(registration_frame)
-email_entry.grid(row=1, column=1)
+email_entry = customtkinter.CTkEntry(registration_frame, fg_color='black')
+email_entry.grid(row=1, column=1, pady=(0, 3))
 
-password_label = Label(registration_frame, text='Password: ')
+password_label = customtkinter.CTkLabel(registration_frame, text='Password: ')
 password_label.grid(row=2, column=0)
 
-password_entry = Entry(registration_frame, show='*')
-password_entry.grid(row=2, column=1)
+password_entry = customtkinter.CTkEntry(registration_frame, show='*', fg_color='black')
+password_entry.grid(row=2, column=1, pady=(0, 5))
 
-button_register = Button(registration_frame, text='Registrate', command=lambda:insert_bank_user(name_entry.get(), email_entry.get(), password_entry.get()))
+button_register = customtkinter.CTkButton(registration_frame, text='Register', corner_radius=25, width=30, command=lambda:insert_bank_user(name_entry.get(), email_entry.get(), password_entry.get()))
 button_register.grid(row=3, column=1)
 
 # Login section
-login_heading_label = Label(login_heading_frame, text='Login', font=('Arial', 13, 'bold'))
-login_heading_label.pack()
+login_heading_label = customtkinter.CTkLabel(login_heading_frame, text='Login', font=('Arial', 17, 'bold'))
+login_heading_label.pack(pady=(10, 5))
 
-login_email_label = Label(login_frame, text='E-mail: ')
+login_email_label = customtkinter.CTkLabel(login_frame, text='E-mail: ')
 login_email_label.grid(row=0, column=0)
 
-login_email_entry = Entry(login_frame)
-login_email_entry.grid(row=0, column=1)
+login_email_entry = customtkinter.CTkEntry(login_frame, fg_color='black')
+login_email_entry.grid(row=0, column=1, pady=(0, 3))
 
-login_password_label = Label(login_frame, text='Password: ')
+login_password_label = customtkinter.CTkLabel(login_frame, text='Password: ')
 login_password_label.grid(row=1, column=0)
 
-login_password_entry = Entry(login_frame, show='*')
-login_password_entry.grid(row=1, column=1)
+login_password_entry = customtkinter.CTkEntry(login_frame, show='*', fg_color='black')
+login_password_entry.grid(row=1, column=1, pady=(0, 5))
 
-button_login = Button(login_frame, text='Login', command=lambda:login_authentication(login_email_entry.get(), login_password_entry.get()))
+button_login = customtkinter.CTkButton(login_frame, text='Login', corner_radius=25, width=30, command=lambda:login_authentication(login_email_entry.get(), login_password_entry.get()))
 button_login.grid(row=2, column=1)
 
 # Result section
-result_label = Label(result_frame)
-result_label.pack()
+result_label = customtkinter.CTkLabel(result_frame, text='', font=('Arial', 15))
+result_label.pack(pady=(7, 0))
 
 
 
